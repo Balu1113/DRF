@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container py-5">
+        <h3 class="text-center mb-4">💬 Leave Application Chatbot</h3>
+
+        <div id="chatbox" class="border rounded p-3 mb-3 bg-white" style="height: 300px; overflow-y: auto;">
+            <div><strong>Bot:</strong> Hello! How can I help you today?</div>
+        </div>
+
+        <div class="input-group">
+            <input id="userInput" type="text" class="form-control" placeholder="Type your message...">
+            <button id="sendBtn" class="btn btn-primary">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const sendBtn = document.getElementById("sendBtn");
+        const userInput = document.getElementById("userInput");
+        const chatbox = document.getElementById("chatbox");
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // Add user message to chatbox
+            chatbox.innerHTML += `<div><strong>You:</strong> ${text}</div>`;
+            userInput.value = "";
+
+            // Send message to Django backend
+            try {
+                const response = await fetch("http://127.0.0.1:5000/chatbot/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_input: text })
+            });
+
+
+                const data = await response.json();
+                chatbox.innerHTML += `<div><strong>Bot:</strong> ${data.message}</div>`;
+            } catch (err) {
+                chatbox.innerHTML += `<div><strong>Bot:</strong> Error connecting to server.</div>`;
+            }
+
+            chatbox.scrollTop = chatbox.scrollHeight; // Auto-scroll
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        userInput.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+    </script>
+</body>
+</html>
